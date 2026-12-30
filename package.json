@@ -1,0 +1,6 @@
+{
+  "name": "shree-shakti-website",
+  "private": true,
+  "scripts": { "build": "esbuild src/scene.js --bundle --minify --format=esm --target=es2020 --outfile=3d/scene.js" },
+  "devDependencies": { "esbuild": "0.24.0", "three": "0.170.0" }
+}
