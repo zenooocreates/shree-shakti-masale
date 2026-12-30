@@ -10,6 +10,8 @@ const PR = [
   { id: 'turmeric', powder: ['#f2a100', '#c86a00'], grain: ['#ffc21f', '#d97a00'], kinds: ['turmericA', 'turmericB'], n: 13, size: .86, rough: .78 },
   { id: 'chilli', powder: ['#d3200f', '#8e0d08'], grain: ['#ff5a2a', '#c21a0c'], kinds: ['chilliA', 'chilliB'], n: 22, size: .84, rough: .3 },
   { id: 'coriander', powder: ['#a8793a', '#6d4a1c'], grain: ['#d9a860', '#8f6429'], kinds: ['seed', 'seed'], n: 110, size: .23, rough: .7 },
+  { id: 'garam', powder: ['#7d4320', '#45210f'], grain: ['#b0662f', '#5a2a12'], kinds: ['anise', 'cinnamon', 'cardamom', 'clove'], n: 26, size: .82, rough: .5 }, // these two shapes files come from src/spices.py
+  { id: 'chat', powder: ['#b98d78', '#85604f'], grain: ['#dcb6a0', '#9c7461'], kinds: ['mint', 'mango', 'salt', 'cumin'], n: 30, size: .92, rough: .52 },
 ];
 const cl = (x, a = 0, b = 1) => Math.min(b, Math.max(a, x));
 const ss = (a, b, x) => { x = cl((x - a) / (b - a)); return x * x * (3 - 2 * x); };
@@ -44,6 +46,10 @@ export async function start(state) {
   const lite = innerWidth < 760 || matchMedia('(pointer:coarse)').matches, still = matchMedia('(prefers-reduced-motion:reduce)').matches;
   const mk = n => performance.mark('3d-' + n); mk('start');
   const canvas = $('#gl');
+  // phones and tablets: the browser itself pins the 3D layer to the story and scrolls it away, and the product cards use pictures of the same packs.
+  // Nothing there follows the finger through code, so nothing can trail behind.
+  const pin = lite && document.createElement('div');
+  if (lite) { pin.id = 'pin'; canvas.before(pin); pin.append(canvas); document.documentElement.classList.add('lite'); }
   const R = new WebGLRenderer({ canvas, alpha: true, antialias: true, powerPreference: 'high-performance' });
   let dpr = Math.min(devicePixelRatio, lite ? 1.6 : 1.75);
   R.toneMapping = NeutralToneMapping; R.toneMappingExposure = 1.02;
@@ -96,7 +102,7 @@ float dq=vQ.y*.72+(n2(vQ*vec2(9.,11.))*.6+n2(vQ*48.)*.4)*.28;if(dq>uR*1.02)disca
   const kindGeo = {}, M = new Matrix4(), Q = new Quaternion(), E = new Euler(), V = new Vector3(), SC = new Vector3(), O = new Object3D();
   const spice = PR.map((p, i) => {
     const N = Math.round(p.n * (lite ? .6 : 1)), mat = new MeshStandardMaterial({ vertexColors: true, roughness: p.rough, envMapIntensity: 1.05 }); if (i === 2) mat.color.set('#ecd3a4');
-    const ms = p.kinds.map((k, j) => { const m = new InstancedMesh(none, mat, Math.ceil(N / 2)); m.frustumCulled = false; m.count = 0; S.add(m); return m; });
+    const ms = p.kinds.map((k, j) => { const m = new InstancedMesh(none, mat, Math.ceil(N / p.kinds.length)); m.frustumCulled = false; m.count = 0; S.add(m); return m; });
     return { p, N, ms, w: 0, items: [], ready: false };
   });
   const fill = (i, g) => { spice[i].ms.forEach((m, j) => { m.geometry = g[PR[i].kinds[j]]; }); spice[i].ready = true; };
@@ -142,9 +148,9 @@ void main(){vec3 p=uMouth;float a=0.;float big=step(.955,sd.w);
 }` })); dust.frustumCulled = false; S.add(dust);
 
   // ---- layout: 3D objects follow HTML boxes, so every screen size works
-  let W = 1, H = 1, u = 1, box = {};
-  const els = { hero: $('#a-hero'), pack: $('#a-pack'), mortar: $('#a-mortar'), story: $('#story'), say: $('.say'), film: $('#film'), cols: [...document.querySelectorAll('.film .pose')], order: $('#after') };
-  const at = e => { const r = e.getBoundingClientRect(); return { x: (r.left + r.width / 2 - W / 2) * u, y: (H / 2 - r.top - r.height / 2) * u, h: r.height * u, w: r.width * u, top: r.top, bottom: r.bottom, left: r.left, right: r.right, H: r.height }; };
+  let W = 1, H = 1, u = 1, ct = 0; // ct: how far the 3D layer has scrolled away with the page
+  const els = { hero: $('#a-hero'), pack: $('#a-pack'), mortar: $('#a-mortar'), story: $('#story'), say: $('.say'), film: $('#film'), cols: [...document.querySelectorAll('.film .pose')], cards: [...document.querySelectorAll('.film article')], order: $('#after') };
+  const at = e => { const r = e.getBoundingClientRect(); return { x: (r.left + r.width / 2 - W / 2) * u, y: (H / 2 - r.top + ct - r.height / 2) * u, h: r.height * u, w: r.width * u, top: r.top, bottom: r.bottom, left: r.left, right: r.right, H: r.height }; };
   function scatter() {
     const keep = [...document.querySelectorAll('.say,.act,.cho,.hero nav>*')].map(e => e.getBoundingClientRect()), a = els.hero.getBoundingClientRect(), sy = scrollY, asp = W / H;
     spice.forEach((sp, pi) => {
@@ -159,8 +165,9 @@ void main(){vec3 p=uMouth;float a=0.;float big=step(.955,sd.w);
       }
     });
   }
+  const pinTo = () => { pin.style.height = els.story.offsetTop + els.story.offsetHeight + H - $('.stick').offsetHeight + 'px'; };
   function size() {
-    W = canvas.clientWidth; H = canvas.clientHeight; u = 10 / H; cam.aspect = W / H; cam.updateProjectionMatrix(); R.setPixelRatio(dpr); R.setSize(W, H, false); U.uPx.value = H * dpr / (2 * Math.tan(FOV * Math.PI / 360)); scatter(); dirty = true;
+    W = canvas.clientWidth; H = canvas.clientHeight; u = 10 / H; if (pin) pinTo(); cam.aspect = W / H; cam.updateProjectionMatrix(); R.setPixelRatio(dpr); R.setSize(W, H, false); U.uPx.value = H * dpr / (2 * Math.tan(FOV * Math.PI / 360)); scatter(); dirty = true;
   }
 
   // ---- interaction
@@ -173,14 +180,15 @@ void main(){vec3 p=uMouth;float a=0.;float big=step(.955,sd.w);
   let cur = act, sw = 1, from = act;
   const loadPack = i => packs[i].p || (packs[i].p = Promise.all([tex(PR[i].id + '.webp', 1), tex(PR[i].id + '-back.webp', 1), models(PR[i].id)]).then(([f, b, g]) => { fill(i, g); dress(i, f, b); R.initTexture(f); dirty = true; }));
   state.on('pick', async i => { await loadPack(i); if (i === cur || i !== state.i) return; from = cur; cur = i; sw = 0; packs[i].spin = 0; });
-  state.on('add', i => { packs[i].hop = 1; });
+  state.on('add', i => { packs[i].hop = 1; if (pin && !still) els.cols[i].animate([{ transform: 'none' }, { transform: 'translateY(-16px) rotate(-2.5deg)', offset: .4 }, { transform: 'none' }], { duration: 480, easing: 'ease-out' }); });
 
   const FC = new Color(); let lost = false, P = 0, ps = 0, last = performance.now(), acc = 0, cnt = 0, slow = 0, probe = false;
   function frame(now) {
     requestAnimationFrame(frame);
     const dt = Math.min(.05, (now - last) / 1000), t = now / 1000; last = now;
     if (document.hidden || lost) return;
-    const F = at(els.film), off = F.bottom < -40; if (off && !dirty) { if (canvas.style.visibility !== 'hidden') canvas.style.visibility = 'hidden'; return; } if (canvas.style.visibility) canvas.style.visibility = '';
+    if (pin) ct = canvas.getBoundingClientRect().top;
+    const F = at(els.film), off = pin ? ct < -H : F.bottom < -40; if (off && !dirty) { if (canvas.style.visibility !== 'hidden') canvas.style.visibility = 'hidden'; return; } if (canvas.style.visibility) canvas.style.visibility = '';
     // lower the resolution only if drawing itself is slow (a 30 fps cap such as Low Power Mode is not a reason)
     acc += dt; if (++cnt === 50) { probe = acc / cnt > .021 && dpr > 1; acc = cnt = 0; }
     dirty = false; S.fog.color.lerp(FC.set(getComputedStyle(document.body).getPropertyValue('--hi')), .08);
@@ -192,7 +200,7 @@ void main(){vec3 p=uMouth;float a=0.;float big=step(.955,sd.w);
     sw = still ? 1 : Math.min(1, sw + dt / .95);
 
     // packs
-    const swE = sw < .5 ? 4 * sw ** 3 : 1 - (-2 * sw + 2) ** 3 / 2, land = ss(.95, .28, F.top / H), born = ss(.74, .9, ps);
+    const swE = sw < .5 ? 4 * sw ** 3 : 1 - (-2 * sw + 2) ** 3 / 2, landF = pin ? 0 : ss(.95, .28, F.top / H), born = ss(.74, .9, ps);
     packs.forEach((k, i) => {
       const main = i === cur, wasMain = i === from && sw < 1; let on = false, x = 0, y = 0, h = 0, ry = 0, rx = 0, rz = 0;
       k.vs *= Math.exp(-dt * 3); if (!k.held) { k.spin += k.vs * dt; const n = Math.round(k.spin / 6.2832) * 6.2832; k.spin += (n - k.spin) * (1 - Math.exp(-dt * 1.6)); }
@@ -201,9 +209,9 @@ void main(){vec3 p=uMouth;float a=0.;float big=step(.955,sd.w);
         const vis = main ? sw >= .5 || from === cur : wasMain && sw < .5;
         if (vis && k.ready && a.bottom > -200) { on = true; x = a.x; y = a.y + (still ? 0 : Math.sin(t * 1.1) * .07); h = a.h; ry = -.32 + ptr.sx * .3 + k.spin + (sw < 1 ? swE * 6.2832 : 0); rx = .05 + ptr.sy * .12; rz = .045 + (still ? 0 : Math.sin(t * .8) * .012); reveal[i].value = 1; }
       } else {
-        const c = at(els.cols[i]), cyc = still ? 0 : Math.sin(t * 1.1 + i * 1.3) * .045;
+        const c = at(els.cols[i]), land = i < 3 || pin ? landF : ss(.95, .28, els.cards[i].getBoundingClientRect().top / H), cyc = still ? 0 : Math.sin(t * 1.1 + i * 1.3) * .045;
         if (main) { on = born > .001; x = mix(pk.x, c.x, land); y = mix(pk.y, c.y, land) + cyc; h = mix(pk.h, c.h, land); ry = mix(-.35 + (1 - born) * 1.5, 0, Math.max(land, 0)) + (1 - land) * ptr.sx * .25 + Math.sin(land * Math.PI) * .9; reveal[i].value = born; }
-        else { on = k.ready && c.top < H + 300; x = c.x; y = c.y - (1 - land) * 3 + cyc; h = c.h; ry = (1 - land) * 1.6 * (i - 1 || .6); reveal[i].value = 1; }
+        else { on = !pin && k.ready && c.top < H + 300; x = c.x; y = c.y - (1 - land) * 3 + cyc; h = c.h; ry = (1 - land) * 1.6 * (i % 3 - 1 || .6); reveal[i].value = 1; }
         const hov = cl(1 - Math.abs(ptr.sx * W / 2 * u - x) / (c.w * .55)) * land; ry += hov * (ptr.sx * W / 2 * u - x) / c.w * 1.1; rx = .03 + hov * .06;
         y += Math.sin(k.hop * Math.PI) * .5; ry += (1 - Math.cos(k.hop * Math.PI)) * 0 + (k.hop > 0 ? (1 - k.hop) ** 2 * 6.2832 : 0);
         if (land > .02 && !k.ready) loadPack(i);
@@ -224,14 +232,14 @@ void main(){vec3 p=uMouth;float a=0.;float big=step(.955,sd.w);
     // whole spices
     const gather = ss(.42, 1, gone + ps * 2.2);
     spice.forEach((sp, pi) => {
-      const goal = pi === cur && sp.ready ? 1 : 0; sp.w = still ? goal : mix(sp.w, goal, 1 - Math.exp(-dt * (goal ? 4.2 : 7))); const live = sp.w > .012 && g < .62; const c = [0, 0];
+      const goal = pi === cur && sp.ready ? 1 : 0; sp.w = still ? goal : mix(sp.w, goal, 1 - Math.exp(-dt * (goal ? 4.2 : 7))); const live = sp.w > .012 && g < .62; const c = sp.ms.map(() => 0);
       if (live) sp.items.forEach((o, i) => {
         const e = cl(gather * 1.5 - o.q * .5), ee = e * e * (3 - 2 * e), fall = cl((g - .10 - o.k * .11) / .085), ff = fall * fall, crush = ss(o.q * .74, o.q * .74 + .22, hit / 4 * 1.02), tt = still ? 0 : t;
         let x = o.x * (1 + (1 - sp.w) * .7), y = o.y + scrollY * u * o.p + Math.sin(tt * .7 + o.ph) * .16, z = o.z;
         const R1 = msc * (.35 + o.k * .8), ay = mortar.position.y + msc * (2.15 + o.q * 1.5), an = o.an + tt * .25 * (1 - fall);
         x = mix(x, mo.x + Math.cos(an) * R1, ee); y = mix(y, ay, ee); z = mix(z, Math.sin(an) * R1, ee);
         const rr = msc * .52 * Math.sqrt(o.k); x = mix(x, mo.x + Math.cos(o.an) * rr, ff); y = mix(y, mortar.position.y + msc * (.78 + o.q * (pi === 2 ? .3 : .55) - crush * .2), ff); z = mix(z, Math.sin(o.an) * rr, ff);
-        const s = o.g * mix(1, msc * (pi === 2 ? .4 : .60), ee) * sp.w * (1 - crush), j = i % 2;
+        const s = o.g * mix(1, msc * (pi === 2 ? .4 : .60), ee) * sp.w * (1 - crush), j = i % sp.ms.length;
         if (s < .004) return; const spd = 1 - fall;
         E.set(o.rx + tt * o.wx * spd + ptr.sy * .3, o.ry + tt * o.wy * spd + ptr.sx * .4 + fall * 2, o.rz + thud * 6 * Math.sin(i)); Q.setFromEuler(E); M.compose(V.set(x, y, z), Q, SC.setScalar(s)); sp.ms[j].setMatrixAt(c[j]++, M);
       });
@@ -247,11 +255,12 @@ void main(){vec3 p=uMouth;float a=0.;float big=step(.955,sd.w);
   }
   canvas.addEventListener('webglcontextlost', e => { e.preventDefault(); lost = true; document.documentElement.classList.remove('gl'); });
   canvas.addEventListener('webglcontextrestored', () => { lost = false; dirty = true; document.documentElement.classList.add('gl'); });
-  addEventListener('resize', size); size();
+  addEventListener('resize', size); size(); if (pin && window.ResizeObserver) new ResizeObserver(pinTo).observe($('.hero'));
   mk('built');
   await R.compileAsync(S, cam); mk('compiled');
   requestAnimationFrame(n => { last = n; frame(n); mk('frame1'); requestAnimationFrame(() => { mk('ready'); document.documentElement.classList.add('gl'); }); });
   window.__scene = { R, get dpr() { return dpr; }, get ps() { return ps; } };
+  if (pin) els.cols.forEach((c, i) => { const m = c.querySelector('img'), n = new Image(); n.src = `assets/pack-${PR[i].id}-f.webp`; n.decode().then(() => { m.src = n.src; }, () => {}); });
   await loadBowl(); mk('bowl');
   const back = await tex(PR[act].id + '-back.webp', 1); packs[act].b.material.map = back; R.initTexture(back); dirty = true;
   for (let i = 0; i < PR.length; i++) await loadPack(i);

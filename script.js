@@ -4,6 +4,8 @@ const items = [
   { id: 'turmeric', name: 'Haldi', hi: 'हल्दी', en: 'Turmeric powder', raw: 'turmeric', use: 'For dal, sabzi, marinades and haldi doodh.' },
   { id: 'chilli', name: 'Degi Mirchi', hi: 'देगी मिर्ची', en: 'Chilli powder', raw: 'chilli', use: 'For red colour with mild heat in curries, paneer and tandoori.' },
   { id: 'coriander', name: 'Dhaniya', hi: 'धनिया', en: 'Coriander powder', raw: 'coriander', use: 'For gravies, sabzi, kofta and paratha stuffing.' },
+  { id: 'garam', name: 'Garam Masala', hi: 'गरम मसाला', en: 'Blended spices', blend: true, use: 'For chole, rajma and biryani.' },
+  { id: 'chat', name: 'Chaat Masala', hi: 'चाट मसाला', en: 'Blended spices', blend: true, use: 'For chaat, fruit, salad and raita.' },
 ];
 const qty = Object.fromEntries(items.map(i => [i.id, 0]));
 const $ = id => document.getElementById(id);
@@ -22,9 +24,12 @@ function pick(i, el) {
   const done = () => { document.body.dataset.w = p.id; };
   if (!w.animate) { bg.dataset.w = p.id; w.remove(); } else w.animate({ clipPath: [`circle(0 at ${c})`, `circle(150vmax at ${c})`] }, { duration: calm ? 1 : 800, easing: 'cubic-bezier(.5,0,.2,1)', fill: 'forwards' }).onfinish = () => { bg.dataset.w = p.id; w.remove(); };
   setTimeout(done, calm ? 0 : 230);
-  $('ghost').textContent = p.hi; $('ghost').classList.toggle('sm', p.hi.length > 7);
-  $('s1').textContent = `Only ${p.raw} goes in`; $('s1p').textContent = `${cap(p.raw)} is the only thing on this pack's ingredients line.`;
-  $('poster').src = `assets/pack-${p.id}-s.webp`; $('poster').alt = `Shree Shakti ${p.en.toLowerCase()} pack`;
+  $('ghost').textContent = p.hi; $('ghost').className = `ghost ${p.blend ? 'sm xs' : p.hi.length > 7 ? 'sm' : ''}`;
+  $('s1').textContent = p.blend ? 'A blend of spices' : `Only ${p.raw} goes in`;
+  $('s1p').textContent = p.blend ? 'The full list will be on the final pack.' : `${cap(p.raw)} is the only thing on this pack's ingredients line.`;
+  $('s2p').textContent = p.blend ? 'Ground fine and mixed together.' : 'No artificial colours. No artificial preservatives.';
+  $('s3p').textContent = p.blend ? 'This pack design is still being finished.' : 'Best before 12 months from the date of manufacture.';
+  $('poster').src = `assets/pack-${p.id}-s.webp`; $('poster').alt = `Shree Shakti ${(p.blend ? p.name : p.en).toLowerCase()} pack`;
   document.querySelector('meta[name=theme-color]').content = getComputedStyle(w).getPropertyValue('--bg');
   emit('pick', i);
 }
@@ -45,7 +50,7 @@ function update() {
   const chosen = items.filter(i => qty[i.id]), total = chosen.reduce((n, i) => n + qty[i.id], 0), name = $('name').value.trim(), area = $('area').value.trim();
   const text = [
     'Namaste Shree Shakti Masale,',
-    chosen.length ? 'I would like to order:\n' + chosen.map(i => `• ${i.name} (${i.en}): ${qty[i.id]} ${qty[i.id] > 1 ? 'packs' : 'pack'}`).join('\n') : 'I would like to know about your haldi, degi mirchi and dhaniya.',
+    chosen.length ? 'I would like to order:\n' + chosen.map(i => `• ${i.name} (${i.en}): ${qty[i.id]} ${qty[i.id] > 1 ? 'packs' : 'pack'}`).join('\n') : 'I would like to know about your masale.',
     [name && `Name: ${name}`, area && `Area: ${area}`].filter(Boolean).join('\n'),
     'Please share the price, pack sizes and delivery details.',
   ].filter(Boolean).join('\n\n');
@@ -71,4 +76,4 @@ update();
 // ---- the page is complete without 3D; 3D loads only after everything else has painted
 const can = 'DecompressionStream' in window && !(navigator.connection || {}).saveData && (navigator.deviceMemory || 4) > 1 && document.createElement('canvas').getContext('webgl2');
 const flat = () => document.documentElement.classList.add('no3d');
-if (can) { const go = () => { const id = items[state.i].id; [['pouch.bin', 'fetch'], [id + '.bin', 'fetch'], [id + '.webp', 'image'], ['crimp.png', 'image']].forEach(([f, as]) => document.head.append(Object.assign(document.createElement('link'), { rel: 'preload', as, crossOrigin: 'anonymous', href: '3d/' + f }))); return import('./3d/scene.js?v=3').then(m => m.start(state)).catch(e => { console.warn('3D is off:', e); flat(); }); }; /* a page that took over 6 s to load is on a very slow line: keep the pictures */ const next = () => performance.now() < 6000 ? setTimeout(go, 30) : flat(); document.readyState === 'complete' ? next() : addEventListener('load', next); } else flat();
+if (can) { const go = () => { const id = items[state.i].id; [['pouch.bin', 'fetch'], [id + '.bin', 'fetch'], [id + '.webp', 'image'], ['crimp.png', 'image']].forEach(([f, as]) => document.head.append(Object.assign(document.createElement('link'), { rel: 'preload', as, crossOrigin: 'anonymous', href: '3d/' + f }))); return import('./3d/scene.js?v=4').then(m => m.start(state)).catch(e => { console.warn('3D is off:', e); flat(); }); }; /* a page that took over 6 s to load is on a very slow line: keep the pictures */ const next = () => performance.now() < 6000 ? setTimeout(go, 30) : flat(); document.readyState === 'complete' ? next() : addEventListener('load', next); } else flat();
