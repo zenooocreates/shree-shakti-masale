@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://shree-shakti-masale.vipin-rawat2805.workers.dev/sitemap.xml
