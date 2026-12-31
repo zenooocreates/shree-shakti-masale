@@ -13,6 +13,7 @@ It has to run from a web address or a local server. Opened by double-click, it s
 - Garam Masala and Chaat Masala packs are planned designs. When the final packs are ready, replace `3d/garam.webp`, `3d/garam-back.webp`, `3d/chat.webp`, `3d/chat-back.webp` and the matching pictures in `assets`, then remove the "New. Pack design in progress." lines in `index.html` and the `blend` wording in `script.js`.
 - Pack pictures in `assets`: `-s` shows without 3D, `-f` shows in the product boxes on phones and tablets, `-t` is the small one.
 - Google search (SEO): `src/seo.py` makes the five masala pages, `sitemap.xml`, `robots.txt`, the questions and the business details in `index.html`. Edit it, then run `python src/seo.py`. Do not edit the masala pages by hand.
+- Google Search Console: keep `googlece1c15e943bf1506.html` and the `google-site-verification` line in `index.html`, or Google stops showing the reports.
 - Web address: change `BASE` at the top of `src/seo.py` to `https://shreeshaktimasale.in/` when that domain works, then run it.
 
 ## After any change
