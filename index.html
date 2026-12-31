@@ -69,10 +69,13 @@ nav .btn{min-height:46px;padding-inline:22px;font-size:16px}
 h1{font-size:clamp(50px,7.1vw,116px);line-height:.94}
 .say p{font-size:clamp(17px,1.45vw,21px);max-width:29em;margin-top:22px}
 .act{grid-area:act;position:relative;z-index:2;display:flex;flex-wrap:wrap;gap:10px 26px;align-items:center;margin-top:28px}
-.act .call{display:inline-flex;align-items:center;gap:12px;min-height:54px;padding:4px 22px 4px 9px;border-radius:14px;background:rgba(255,244,227,.12);box-shadow:inset 0 0 0 1.5px rgba(255,244,227,.38);color:var(--fg);font-weight:700;font-size:18px;line-height:1.15;text-decoration:none;white-space:nowrap;transition:background .25s,transform .2s}
-.call small{display:block;font-size:14px;font-weight:500}
-@media(hover:hover){.act .call:hover{background:rgba(255,244,227,.22);transform:translateY(-2px)}}
-.call svg{flex:none;width:38px;height:38px;padding:8px;border-radius:10px;background:var(--btn);color:var(--bt)}
+.act .call{flex:none;display:inline-flex;align-items:center;gap:12px;min-height:58px;padding:5px 24px 5px 8px;border-radius:14px;background:var(--cream);color:var(--ink);font-weight:700;font-size:21px;line-height:1.1;letter-spacing:.01em;text-decoration:none;white-space:nowrap;box-shadow:0 10px 26px rgb(0 0 0/.24);transition:transform .2s,box-shadow .2s}
+.act .btn{min-height:58px}
+.call small{display:block;font-size:14px;font-weight:500;letter-spacing:0;color:#6a4a3c}
+.call svg{flex:none;width:42px;height:42px;padding:10px;border-radius:50%;background:var(--ink);color:var(--gold)}
+@media(hover:hover){.act .call:hover{transform:translateY(-2px);box-shadow:0 14px 30px rgb(0 0 0/.32)}}
+@media(hover:hover) and (prefers-reduced-motion:no-preference){.call:hover svg{animation:ring .5s ease-in-out}}
+@keyframes ring{25%{transform:rotate(-14deg)}50%{transform:rotate(12deg)}75%{transform:rotate(-7deg)}}
 .pk{grid-area:pk;position:relative;display:grid;place-items:center}
 .sun{position:absolute;z-index:0;width:min(74vh,104%);aspect-ratio:1;left:50%;top:47%;transform:translate(-50%,-50%);color:var(--sun);transition:color .45s}
 #a-hero{position:relative;z-index:2;height:min(66vh,54vw);width:min(52.5vh,42.9vw);cursor:grab;touch-action:pan-y}
@@ -175,19 +178,20 @@ address a:first-of-type{margin-top:10px}
 @media(min-width:1800px){body{font-size:19px}.wrap{max-width:1680px}}
 @media(max-height:560px) and (min-width:561px){
   .hero .in{grid-template:auto auto auto/minmax(0,1.15fr) minmax(0,.85fr);grid-template-areas:"say pk" "act pk" "cho pk";padding-top:66px;padding-bottom:12px;align-content:center;row-gap:0}
-  nav{padding-block:8px}.logo{width:112px}h1{font-size:clamp(34px,5.6vw,48px)}.say p{margin-top:8px;font-size:15px}.act{margin-top:10px;justify-content:flex-start}.act .btn{flex:none;min-height:46px}.act .call{min-height:46px;font-size:16px}.call small{font-size:12px}.call svg{width:32px;height:32px;padding:7px}
+  nav{padding-block:8px}.logo{width:112px}h1{font-size:clamp(34px,5.6vw,48px)}.say p{margin-top:8px;font-size:15px}.act{margin-top:10px;justify-content:flex-start}.act .btn{flex:none;min-height:46px}.act .call{min-height:46px;font-size:17px;padding-right:16px;gap:9px}.call small{font-size:12px}.call svg{width:34px;height:34px;padding:8px}
   .cho{margin-top:10px;gap:6px}.cho button{min-height:44px;justify-content:center;padding:4px 2px;font-size:13px}.cho img{display:none}
   #a-hero{height:74vh;width:58.8vh;margin:0}.sun{width:92vh}.ghost,.ghost:not(.sm){bottom:-.06em;font-size:26vw;text-align:left;padding-left:1.5vw}.ghost.sm{font-size:22vw}.ghost.xs{font-size:19vw}#bg{--lx:71%}
   .step{top:50%;width:42%;right:auto;transform:translateY(calc(-50% + 24px))}.step.on{transform:translateY(-50%)}.step h2{font-size:34px}.step p{font-size:15px}
   #a-mortar,#a-pack{right:27%}#a-mortar{height:50%;bottom:6%}#a-pack{height:84%;top:8%;bottom:auto}.film{grid-template-columns:repeat(6,minmax(0,1fr))}.film article{grid-column:span 2;padding:18px 10px 16px}.film article:nth-child(n+4){grid-column:span 3;padding:18px 10px 16px}.film .soon{font-size:13px;margin-top:2px}.film .pose{height:min(60vh,31vw);margin:10px 0}.film h3{font-size:30px}.film .hi{font-size:18px}.film .use{font-size:14px}.add{margin-top:10px}.add>span:first-child{display:none}.sp button{width:44px;height:44px}.bar3{width:34%;bottom:16px}
 }
 @media(min-width:561px) and (max-width:860px) and (min-height:561px){h1{font-size:clamp(60px,12vw,104px)}.say p{font-size:20px}#a-hero{height:min(48vh,96vw);width:min(38.2vh,76.3vw)}.sun{width:min(58vh,104vw)}.cho button{font-size:17px;padding-block:12px}.act{justify-content:flex-start;gap:26px}.act .btn{flex:none;padding-inline:34px}}
-@media(max-width:560px){.act{gap:10px;padding-right:64px}.act .call{flex:none;display:grid;place-items:center;width:54px;height:54px;padding:0;border-radius:14px}.call svg{width:27px;height:27px;padding:0;background:none;color:var(--btn)}.call span{display:none}.wab{width:54px;height:54px}.wab svg{width:31px;height:31px}.legal{padding-right:92px}}
+@media(max-width:560px){.act{gap:10px;padding-right:64px}.act .call{flex:none;display:grid;place-items:center;width:54px;height:54px;padding:0;border-radius:14px}.act .btn{min-height:54px}.call svg{width:27px;height:27px;padding:0;background:none;color:var(--ink)}.call span{display:none}.wab{width:54px;height:54px}.wab svg{width:31px;height:31px}.legal{padding-right:92px}}
 @media(max-width:560px) and (max-height:720px){
   .hero .in{padding-top:76px;padding-bottom:12px}h1{font-size:clamp(36px,11.6vw,48px)}.say p{font-size:15px;margin-top:8px}#a-hero{height:35vh;width:27.8vh;margin-block:14px 10px}.sun{width:44vh}
   .cho img{display:none}.cho button{min-height:44px;justify-content:center;padding:4px}.act{margin-top:8px;gap:8px;padding-right:56px}.act .btn{min-height:48px}.act .call,.wab{width:48px;height:48px}.wab{bottom:calc(12px + env(safe-area-inset-bottom,0px))}
   .step{top:58px}.step h2{font-size:36px}.step p{font-size:16px;margin-top:6px}#a-pack{height:min(52vh,104vw);bottom:9%}
 }
+@media(max-height:560px) and (min-width:561px) and (max-width:700px){.act .call{width:46px;padding:0;justify-content:center}.call span{display:none}.call svg{width:25px;height:25px;padding:0;background:none;color:var(--ink)}}
 @media(max-width:360px){.cho{gap:4px}.cho button{font-size:12.5px}.act .btn{padding-inline:6px;font-size:16px}nav .btn{padding-inline:16px}}
 @media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}*{transition:none!important}}
 </style>
