@@ -7,7 +7,7 @@ It has to run from a web address or a local server. Opened by double-click, it s
 
 ## Change things
 - Order and call number (72919 26565): `PHONE` at the top of `script.js`, plus the `tel:` and `wa.me` links in `index.html`.
-- Round WhatsApp button (99997 64625): the `id="wab"` link near the end of `index.html`.
+- Round WhatsApp button (also 72919 26565, same as orders and calls): the `id="wab"` link near the end of `index.html`.
 - Products: the names are in `script.js` (used in the WhatsApp message) and in `index.html` (what people read).
 - Colours: the `[data-w=...]` lines near the top of `index.html`, one per product.
 - Garam Masala and Chaat Masala packs are planned designs. When the final packs are ready, replace `3d/garam.webp`, `3d/garam-back.webp`, `3d/chat.webp`, `3d/chat-back.webp` and the matching pictures in `assets`, then remove the "New. Pack design in progress." lines in `index.html` and the `blend` wording in `script.js`.
