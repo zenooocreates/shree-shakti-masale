@@ -46,3 +46,14 @@ footer .wrap{display:flex;flex-wrap:wrap;gap:18px 48px;justify-content:space-bet
 @media(max-width:900px){.more{grid-template-columns:1fr 1fr}}
 @media(max-width:700px){.in,.two{grid-template-columns:1fr}.in{padding-block:14px 34px}.pack{order:-1;height:min(38vh,340px)}.crumb{margin-bottom:10px}.act .btn{flex:1 1 200px}}
 @media(max-width:420px){.more a{flex-direction:column;align-items:flex-start}nav div{gap:16px}.logo{width:126px}}
+.bowl{width:100%;filter:drop-shadow(0 26px 34px rgb(0 0 0/.38))}
+.txt{max-width:38em}.txt p+p,.txt table+p{margin-top:14px}
+table{width:100%;border-collapse:collapse;line-height:1.35}th,td{text-align:left;vertical-align:top;padding:12px 10px 12px 0;border-bottom:1px solid #e6d3bb}
+.five{grid-template-columns:repeat(5,1fr)}
+@media(max-width:900px){.five{grid-template-columns:1fr 1fr}}
+@media(max-width:700px){.bowl{order:-1}}
+@media(max-width:420px){table{font-size:16px}th,td{padding-right:7px}}
+section[lang=hi]>h2:not([lang]){font-family:"Noto Sans Devanagari","Nirmala UI","Kohinoor Devanagari",sans-serif;font-weight:700;font-size:clamp(28px,3vw,40px);line-height:1.3}
+nav div a{white-space:nowrap}
+@media(max-width:380px){.logo{width:104px}nav div{gap:14px}nav .btn{padding-inline:18px}}
+@media(max-width:340px){.logo{width:86px}nav{gap:12px}nav div{gap:12px}nav .btn{padding-inline:14px}}
