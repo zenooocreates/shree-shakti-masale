@@ -1,9 +1,9 @@
 """Makes the masala pages, sitemap.xml, robots.txt and the business details.
 Run after any change here:  python src/seo.py
-When shreeshaktimasale.in works, change BASE to https://shreeshaktimasale.in/ and run it again."""
+BASE is the live address used in every page, the sitemap and robots.txt."""
 import json, re, pathlib, html, urllib.parse
-BASE = 'https://shree-shakti-masale.vipin-rawat2805.workers.dev/'
-DATE = '2026-12-31'
+BASE = 'https://shreeshaktimasale.in/'
+DATE = '2027-01-01'
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 PHONE, SHOWN = '917291926565', '72919 26565'
 e = html.escape
